@@ -1,0 +1,37 @@
+#cloud-config
+
+# 1. Mise à jour des paquets au démarrage
+package_update: true
+package_upgrade: true
+
+# 2. Création d'un utilisateur personnalisé
+users:
+  - name: admin-tp
+    groups: sudo
+    shell: /bin/bash
+    sudo: ['ALL=(ALL) NOPASSWD:ALL']
+    # Remplacez par votre propre clé SSH publique
+    ssh_authorized_keys:
+      - ssh-rsa AAAAB3Nza...votre_cle_publique... user@pc
+
+# 3. Installation de paquets (Nginx)
+packages:
+  - nginx
+
+# 4. Écriture d'un fichier HTML personnalisé
+write_files:
+  - owner: www-data:www-data
+    path: /var/www/html/index.html
+    content: |
+      <html>
+      <body>
+        <h1>Serveur déployé via Cloud-init !</h1>
+        <p>Provisionnement terminé avec succès le 8 janvier 2026.</p>
+      </body>
+      </html>
+
+# 5. Message de confirmation dans les logs
+runcmd:
+  - [ systemctl, enable, nginx ]
+  - [ systemctl, start, nginx ]
+  - echo "Configuration cloud-init terminee" > /var/log/tp-fini.log
